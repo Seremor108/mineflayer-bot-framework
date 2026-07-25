@@ -1,6 +1,6 @@
 # Configuration reference
 
-This guide documents the configuration surface of **Mineflayer Bot Framework v1.6.2**. Copy `config.example.json` to `config.json`, then edit the copy.
+This guide documents the configuration surface of **Mineflayer Bot Framework v1.6.3**. Copy `config.example.json` to `config.json`, then edit the copy.
 
 ```bash
 cp config.example.json config.json
@@ -265,6 +265,32 @@ See [Follow player mode](FOLLOW_MODE.md).
 | `notifyTaskCompletion` | `true` | Send completion/failure/cancellation replies for queued user commands when private replies are enabled or the command came from public chat. |
 
 The root `commandPrefix` and `allowedUsers` options also affect this plugin. See [Command reference](COMMANDS.md).
+
+## `web-console`
+
+```json
+"web-console": {
+  "enabled": false,
+  "host": "0.0.0.0",
+  "port": 3000,
+  "token": null,
+  "evaluationTimeoutMs": 5000,
+  "maxBodyBytes": 65536
+}
+```
+
+Unlike other built-ins, `web-console` requires `enabled: true`; omitting its configuration leaves it disabled.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `enabled` | `false` | Explicitly opt in to the administrative browser console. |
+| `host` | `127.0.0.1` | Listening interface. Use `0.0.0.0` for access from the local network. |
+| `port` | `3000` | HTTP listening port, from 0 to 65535. Use `0` to select an available ephemeral port. |
+| `token` | `null` | Bearer token containing at least 16 bytes. `null` generates a strong temporary token at startup. |
+| `evaluationTimeoutMs` | `5000` | Synchronous execution limit and maximum wait for a returned promise, from 25 to 60000 ms. |
+| `maxBodyBytes` | `65536` | Maximum JSON request body, from 1024 bytes to 1 MiB. |
+
+This plugin provides arbitrary JavaScript execution with access to the Mineflayer bot and framework services. It is not a sandbox. Keep it on a trusted LAN, restrict the port with a firewall, and never expose it directly to the internet. See [Local-network JavaScript console](WEB_CONSOLE.md).
 
 ## `social`
 

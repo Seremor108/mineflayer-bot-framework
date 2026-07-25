@@ -27,7 +27,11 @@ class PluginManager {
     const { name } = plugin
     const pluginConfig = this.config.plugins?.[name] || {}
 
-    if (pluginConfig.enabled === false) {
+    const enabled = pluginConfig.enabled === undefined
+      ? plugin.enabledByDefault !== false
+      : pluginConfig.enabled !== false
+
+    if (!enabled) {
       this.logger.log(`[plugin:${name}] Disabled.`)
       return false
     }

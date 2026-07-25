@@ -1,8 +1,8 @@
 {
   "name": "mineflayer-bot-framework",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "private": true,
-  "description": "Extensible Mineflayer framework with queued actions, follow mode, social behavior, autonomy, safety interrupts, PvP, and scaffold-assisted pathfinding.",
+  "description": "Extensible Mineflayer framework with queued actions, autonomous behavior, safety, PvP, scaffold pathfinding, and an opt-in authenticated web console.",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3
+
+- Added an opt-in `web-console` plugin serving a dependency-free browser console over HTTP.
+- Exposed the current Mineflayer `bot`, complete `config`, live shared `services`, framework inspection helpers, captured `console.*` output, and top-level `await`.
+- Added bearer-token authentication with cryptographically generated session tokens, constant-time token checks, request-size limits, security headers, and no unauthenticated runtime metadata.
+- Added serialized evaluation, persistent global state, synchronous execution limits, asynchronous response timeouts, and lifecycle cleanup for listening sockets and active connections.
+- Kept the administrative console disabled by default and documented trusted-LAN binding, firewall, token, TLS/VPN, and internet-exposure precautions.
+- Added focused tests for authentication, context bindings, service lookup, persistence, top-level await, console output, thrown errors, timeouts, and opt-in plugin activation.
+
 ## 1.6.2
 
 - Added the persistent `plugins.commands.sendPrivateReplies` setting, enabled by default.

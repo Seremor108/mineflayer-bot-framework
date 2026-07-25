@@ -1,6 +1,6 @@
 # Mineflayer Bot Framework
 
-A CommonJS Mineflayer project with lifecycle plugins, direct-message commands, serialized and interruptible tasks, persistent player following, scaffold-assisted pathfinding, autonomous utility behavior, safety preemption, social reactions, and configurable PvP.
+A CommonJS Mineflayer project with lifecycle plugins, direct-message commands, serialized and interruptible tasks, persistent player following, scaffold-assisted pathfinding, autonomous utility behavior, safety preemption, social reactions, configurable PvP, and an opt-in authenticated browser console.
 
 ## Requirements
 
@@ -24,6 +24,7 @@ For an offline-mode server, use `"auth": "offline"`. For a Microsoft account, us
 
 - [Complete command reference](docs/COMMANDS.md)
 - [Complete configuration reference](docs/CONFIGURATION.md)
+- [Local-network JavaScript console](docs/WEB_CONSOLE.md)
 - [Plugin authoring and developer tools](docs/PLUGINS.md)
 - [Follow player mode](docs/FOLLOW_MODE.md)
 - [Scaffold-assisted pathfinding](docs/PATHFINDING_SCAFFOLDING.md)
@@ -219,6 +220,23 @@ if (effects.has('Fire Resistance')) {
 
 The `effect` command exposes the same basic check to chat.
 
+## Local-network JavaScript console
+
+Version 1.6.3 adds an opt-in browser console for trusted local-network administration. It exposes the current `bot`, full `config`, live `services`, and framework inspection helpers in a persistent JavaScript context with top-level `await`.
+
+```json
+"web-console": {
+  "enabled": true,
+  "host": "0.0.0.0",
+  "port": 3000,
+  "token": null
+}
+```
+
+When enabled, startup logs print a token-bearing URL. Open it locally or replace `localhost` with the bot computer's LAN address. A `null` token generates a strong temporary token on every plugin start.
+
+The console grants arbitrary JavaScript execution in the bot process. It is disabled by default, bearer-authenticated, and intended only for trusted networks. Do not expose its port directly to the internet. See [Local-network JavaScript console](docs/WEB_CONSOLE.md) for setup, bindings, examples, and the complete security model.
+
 ## Plugin order and services
 
 Built-ins load in dependency order:
@@ -233,7 +251,8 @@ Built-ins load in dependency order:
 8. `social`
 9. `autonomy`
 10. `safety`
-11. user plugins from `plugins/`, alphabetically
+11. `web-console` when explicitly enabled
+12. user plugins from `plugins/`, alphabetically
 
 A user plugin exports `{ name, setup(context) }`. Tracked listeners and cleanup functions are removed during disconnect or shutdown.
 
@@ -276,7 +295,7 @@ npm run check
 npm test
 ```
 
-The suite covers task interruption and resumption, command parsing, plugin cleanup, item rules, effects, teammates, follow mode, social detection, projectile/falling/heat safety, autonomous animals/ores/food, PvP filtering, and scaffold fallback.
+The suite covers task interruption and resumption, command parsing, plugin cleanup, web-console authentication and evaluation, item rules, effects, teammates, follow mode, social detection, projectile/falling/heat safety, autonomous animals/ores/food, PvP filtering, and scaffold fallback.
 
 ## Structure
 
@@ -295,15 +314,18 @@ src/combat-service.js                 PvP entry, targeting, melee, bow, retreat
 src/social-service.js                 Stare-back and repeated-action responses
 src/autonomy-service.js               Autonomous task scheduling and cooldowns
 src/autonomy-behaviors.js             Projectile, animal, ore, and food actions
+src/web-console.js                     Authenticated HTTP console and JavaScript evaluator
+src/web-console-page.js                Dependency-free browser console interface
 src/plugins/                          Built-in plugin adapters
 docs/COMMANDS.md                      Complete command reference
 docs/CONFIGURATION.md                 Complete configuration reference
+docs/WEB_CONSOLE.md                   Console setup, bindings, and security
 docs/FOLLOW_MODE.md                   Follow behavior and limitations
 docs/PATHFINDING_SCAFFOLDING.md       Scaffold configuration and limitations
 ```
 
 ## Limitations
 
-Server anticheat, latency, permissions, protected regions, unloaded terrain, custom protocol behavior, and server plugins can change how movement and interactions behave. Scaffold routes do not understand land ownership or grief prevention. Follow mode cannot predict teleports beyond information exposed by the server. Combat bow aiming is line-of-sight rather than a complete latency/ballistics solver.
+Server anticheat, latency, permissions, protected regions, unloaded terrain, custom protocol behavior, and server plugins can change how movement and interactions behave. Scaffold routes do not understand land ownership or grief prevention. Follow mode cannot predict teleports beyond information exposed by the server. Combat bow aiming is line-of-sight rather than a complete latency/ballistics solver. The web console is an administrative code-execution interface, not a sandbox.
 
 Test autonomous placement, interaction, looting, mining, following, and PvP only where they are permitted.

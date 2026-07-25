@@ -1,17 +1,17 @@
 # Mineflayer Bot Command Reference
 
-This document describes every chat command included in **Mineflayer Bot Framework v1.6.2**.
+This document describes every chat command included in **Mineflayer Bot Framework v1.6.3**.
 
 ## Sending commands
 
-The command framework accepts direct messages by default. With the example bot username `BarebonesBot`, both of these work:
+Direct messages are accepted by default. With a bot named `BarebonesBot`, both forms work:
 
 ```text
 /msg BarebonesBot goto 100 64 -20
 /msg BarebonesBot !goto 100 64 -20
 ```
 
-The default prefix is `!`, configured through `commandPrefix`. In direct messages, the prefix is optional while `plugins.commands.whisperPrefixOptional` is `true`.
+The configured prefix defaults to `!`. It is optional in direct messages while `plugins.commands.whisperPrefixOptional` is `true`.
 
 Public-chat commands are disabled by default. Set `plugins.commands.acceptPublic` to `true` to enable them. Public commands must use the configured prefix:
 
@@ -19,159 +19,145 @@ Public-chat commands are disabled by default. Set `plugins.commands.acceptPublic
 !ping
 ```
 
-Command names and aliases are case-insensitive. Arguments may be quoted when they contain spaces:
+Command names and aliases are case-insensitive. Quote arguments containing spaces:
 
 ```text
 equip "diamond sword" hand
 effect "Fire Resistance"
 ```
 
-Backslashes escape the next character. An unclosed quote produces a parse error.
+Backslashes escape the following character. An unclosed quote produces a parse error.
 
-### Command permissions
+## Permissions and replies
 
-`allowedUsers` controls who may send commands. Names are compared case-insensitively.
+`allowedUsers` controls who may command the bot. Names are compared case-insensitively. An empty list permits any player.
 
 ```json
-"allowedUsers": [
-  "YourMinecraftName"
-]
+"allowedUsers": ["YourMinecraftName"]
 ```
 
-An empty array allows any player to command the bot. Messages from the bot itself are ignored.
+Direct-message commands receive direct-message replies by default. Set `plugins.commands.sendPrivateReplies` to `false` to suppress ordinary private replies without disabling or changing the command itself. This is useful when an AllowedUser sends commands through a macro and does not need confirmations.
 
-### Replies and task notifications
+Status reports continue replying privately while ordinary replies are suppressed. These include `ping`, `pos`, `queue`, `effect`, and the status/list forms of `follow`, `teammates`, `pvp`, `social`, `loot`, and `tossjunk`. Parse errors, unknown-command errors, command confirmations, queued-task notices, completion notices, cancellation notices, and failure notices are suppressed. Public-chat replies are unaffected. Messages sent by the bot itself are ignored.
 
-Commands received by direct message are answered by direct message. Public commands are answered in public chat.
+## Task behavior
 
-Queued commands immediately return a task number:
+Queued commands report their task number immediately when replies are enabled. When `plugins.commands.notifyTaskCompletion` is enabled, the bot also reports completion, cancellation, or failure unless private replies are suppressed.
 
-```text
-Queued #12: go to 100, 64, -20.
-```
-
-When `plugins.commands.notifyTaskCompletion` is enabled, the bot also reports whether that task completed, failed, or was cancelled.
+Persistent follow mode is not a normal user task. `stop` and `clear` do not disable it; use `follow off`.
 
 ## Quick reference
 
 | Command | Aliases | Type | Purpose |
 | --- | --- | --- | --- |
 | `help [command]` | — | Immediate | List commands or explain one command. |
-| `ping` | — | Immediate | Check whether the bot is responsive. |
-| `pos` | `position` | Immediate | Report the bot's coordinates. |
+| `ping` | — | Immediate | Check responsiveness. |
+| `pos` | `position` | Immediate | Report current coordinates. |
 | `queue` | `tasks` | Immediate | Show the running task and pending queue. |
+| `plugins [info <name>\|services]` | — | Immediate | Inspect loaded plugins and service ownership. |
 | `stop` | `cancel` | Immediate | Cancel your currently running user task. |
 | `clear` | — | Immediate | Remove your pending user tasks. |
 | `goto <x> <y> <z> [range]` | `go` | Queued | Pathfind to coordinates. |
-| `come [range]` | `comehere` | Queued | Pathfind to the sender's current position. |
+| `come [range]` | `comehere` | Queued | Pathfind once to the sender’s current position. |
+| `follow …` | `followplayer` | Persistent | Start, stop, toggle, retarget, or inspect follow mode. |
 | `leftblock <x> <y> <z>` | `left-click-block`, `punchblock` | Queued | Left-click a block. |
 | `rightblock <x> <y> <z>` | `right-click-block`, `useblock` | Queued | Right-click a block. |
 | `leftentity <selector>` | `left-click-entity`, `attack` | Queued | Attack a permitted PvP target. |
-| `rightentity <selector>` | `right-click-entity`, `useentity` | Queued | Right-click a visible entity. |
-| `jump [milliseconds]` | — | Queued | Hold the jump control temporarily. |
+| `rightentity <selector>` | `right-click-entity`, `useentity` | Queued | Right-click an entity. |
+| `jump [milliseconds]` | — | Queued | Hold jump temporarily. |
 | `sneak [milliseconds\|on\|off]` | `crouch` | Queued | Sneak temporarily or toggle sneaking. |
 | `equip <item> [destination]` | — | Queued | Equip an inventory item. |
-| `armor [best\|item]` | `equiparmor` | Queued | Equip armor or choose the best available set. |
+| `armor [best\|item]` | `equiparmor` | Queued | Equip armor or the best available set. |
 | `effect <name\|id>` | `status` | Immediate | Check whether a status effect is active. |
 | `teammates <near\|list\|clear> [radius]` | `team` | Immediate | Manage the custom teammate list. |
 | `pvp [on\|off\|auto\|status]` | — | Immediate | Override or inspect PvP mode. |
 | `social [stare\|mimic] [on\|off\|status]` | — | Immediate | Toggle social behaviors. |
 | `loot [on\|off\|status]` | — | Immediate | Toggle autonomous chest looting. |
-| `tossjunk [on\|off\|status]` | `autotoss` | Immediate | Toggle automatic configured-item disposal. |
-| `hello` | — | Immediate | Run the disabled-by-default example plugin command. |
+| `tossjunk [on\|off\|status]` | `autotoss` | Immediate | Toggle full-inventory disposal. |
+| `hello` | — | Immediate | Example user-plugin command, disabled by default. |
+| `example-echo <text>` | `example-say` | Immediate | Immediate-command example, disabled by default. |
+| `example-greet` | — | Immediate | Configurable-command example, disabled by default. |
+| `example-wait [milliseconds]` | — | Queued | Cancellable-task example, disabled by default. |
+| `example-time` | — | Immediate | Shared-service example, disabled by default. |
 
 ## General commands
 
 ### `help [command]`
 
-Lists registered commands or shows the usage and description for one command.
+Lists registered commands or shows the usage and description of one command.
 
 ```text
 help
 help goto
-help attack
+help follow
 ```
 
-When an alias is supplied, the help response describes its primary command.
+The live help output is authoritative because disabled plugins do not register their commands.
 
 ### `ping`
-
-Checks whether the bot is receiving and processing commands.
 
 ```text
 ping
 ```
 
-Response:
-
-```text
-Pong!
-```
+Replies with `Pong!`.
 
 ### `pos`
 
 Aliases: `position`
 
-Reports the bot's current coordinates, rounded to one decimal place.
+Reports the bot’s coordinates rounded to one decimal place.
 
 ```text
 pos
 position
 ```
 
-Example response:
+## Queue commands
+
+### `plugins [info <name>|services]`
+
+Lists loaded plugins and their lifecycle states. `plugins info <name>` reports the plugin source and the services it owns. `plugins services` lists every registered service and its provider. Service values are never displayed.
 
 ```text
-Position: 102.4, 64.0, -18.7.
+plugins
+plugins info autonomy
+plugins services
 ```
 
-## Task queue commands
-
-The bot executes one task at a time. Normal user tasks have priority `0`, are interruptible by higher-priority emergency tasks, and are configured to restart from the beginning after an emergency finishes.
+Plugin diagnostics require the sender to have an explicit entry in `allowedUsers`. They remain unavailable when `allowedUsers` is empty, even though other commands accept any sender in that configuration.
 
 ### `queue`
 
 Aliases: `tasks`
 
-Shows the current task and up to eight pending tasks. This is a global queue view, so it may include tasks belonging to other users or autonomous systems.
+Shows the current task and up to eight pending tasks. The view is global and may include user, follow, PvP, safety, social, and autonomy tasks.
 
 ```text
 queue
-tasks
-```
-
-Example response:
-
-```text
-Current #12: go to 100, 64, -20. Pending: #13 equip diamond_sword to hand; #14 go to Steve.
 ```
 
 ### `stop`
 
 Aliases: `cancel`
 
-Cancels the currently running task only when all of the following are true:
-
-- it is a user task;
-- it belongs to the player sending the command; and
-- it is currently cancellable.
+Cancels the currently running task only when it is an interruptible user task owned by the sender.
 
 ```text
 stop
-cancel
 ```
 
-It does not cancel another player's task or an emergency, PvP, social, or autonomy task.
+It does not cancel another player’s task, follow mode, PvP, emergencies, or autonomous work. Use the controlling command for persistent modes, such as `follow off` or `pvp off`.
 
 ### `clear`
 
-Removes all pending user tasks belonging to the player sending the command.
+Removes all pending user tasks owned by the sender.
 
 ```text
 clear
 ```
 
-It does not cancel the currently running task. Use `stop` for that. It also leaves tasks belonging to other users and autonomous systems untouched.
+It does not cancel the currently running task and does not remove follow, PvP, safety, social, or autonomy tasks.
 
 ## Movement commands
 
@@ -187,176 +173,167 @@ goto 100.5 64 -20.5 2
 go 0 80 0 0
 ```
 
-Arguments:
-
 - `x`, `y`, and `z` must be finite numbers.
-- `range` is optional, defaults to `1`, cannot be negative, and is rounded down to an integer.
-- A range of `0` requests the exact block coordinate.
-- A positive range allows the bot to finish within that many blocks of the destination.
-
-Pathfinding behavior is controlled by `plugins.actions`, including digging, sprinting, parkour, one-by-one towers, and maximum drop distance.
+- `range` defaults to `1`, cannot be negative, and is rounded down.
+- `range 0` requests the exact block coordinate.
+- Positive ranges permit completion within that many blocks.
+- If normal movement cannot find a route and scaffold fallback is enabled, approved inventory blocks may be placed.
 
 ### `come [range]`
 
 Aliases: `comehere`
 
-Pathfinds to the player who sent the command.
+Pathfinds once to the sender’s position as resolved when the queued task starts.
 
 ```text
 come
-come 1
-comehere 3
+come 3
 ```
 
-The default range is `2`. The sender must have a visible player entity when the task starts. This command travels to the sender's position resolved at execution time; it is not a continuous follow mode.
+The default range is `2`. This is not continuous following; use `follow me` for that.
+
+### `follow`
+
+Alias: `followplayer`
+
+Controls persistent player-follow mode.
+
+```text
+follow Alice
+follow Alice 3
+follow me
+follow on
+follow on Alice 3
+follow toggle Alice
+follow off
+follow status
+```
+
+Forms:
+
+- `follow <player> [range]`: enable follow mode or retarget it.
+- `follow me [range]`: follow the sender.
+- `follow on [player] [range]`: enable following; omitting the player selects the sender.
+- `follow toggle [player] [range]`: disable an active mode, or enable it for the supplied player/sender.
+- `follow off`: immediately disable following and stop its pathfinder goal.
+- `follow status`: report the target, range, task state, and pause reason.
+
+Follow mode:
+
+- keeps a dynamic Pathfinder goal on the selected player;
+- waits and reacquires the player after temporary disappearance, respawn, or entity-id change;
+- pauses while PvP is active when configured to do so;
+- resumes after PvP becomes inactive or is disabled;
+- restarts after higher-priority emergency or PvP interruption;
+- remains active until explicitly disabled or the plugin is unloaded.
+
+Requested ranges are clamped between `plugins.follow.minimumRange` and `maximumRange`. See [Follow mode](docs/FOLLOW_MODE.md).
 
 ### `jump [milliseconds]`
 
-Holds the jump control for a duration.
+Holds jump temporarily.
 
 ```text
 jump
 jump 1000
 ```
 
-The default duration is `450` milliseconds. The command parser accepts values from `50` through `60000` milliseconds. The current action implementation caps a single jump hold at `10000` milliseconds.
+The default duration is `450` milliseconds. Parsed durations must be between `50` and `60000` milliseconds; the action implementation may cap an individual hold more conservatively.
 
 ### `sneak [milliseconds|on|off]`
 
 Aliases: `crouch`
-
-Sneaks for a duration or changes the persistent sneak control state.
 
 ```text
 sneak
 sneak 2500
 sneak on
 sneak off
-crouch 500
 ```
 
-Behavior:
+No argument sneaks for `1000` milliseconds. `on`, `true`, or `start` enables persistent sneaking; `off`, `false`, or `stop` disables it.
 
-- No argument sneaks for `1000` milliseconds.
-- A number sneaks for that duration, from `50` through `60000` milliseconds.
-- `on`, `true`, or `start` enables persistent sneaking.
-- `off`, `false`, or `stop` disables persistent sneaking.
+## Block interactions
 
-Persistent sneaking remains enabled until an explicit off command or another system clears that control state.
-
-## Block interaction commands
-
-Block coordinates are rounded down to whole block coordinates. The bot pathfinds into interaction range when necessary.
+Coordinates are rounded down to whole blocks. The bot pathfinds into interaction range when needed.
 
 ### `leftblock <x> <y> <z>`
 
 Aliases: `left-click-block`, `punchblock`
 
-Looks at and briefly left-clicks the block at the specified coordinates.
+Looks at and briefly left-clicks a non-air block.
 
 ```text
 leftblock 101 64 -20
-punchblock 101.9 64.2 -20.1
 ```
 
-The target chunk must be loaded, and the target cannot be air. The action sends a start-digging packet, swings the main arm, waits briefly, and sends a cancel-digging packet. Instantly breakable blocks may still break.
+The action sends start-digging, swings, waits briefly, and sends cancel-digging. Instantly breakable blocks may still break.
 
 ### `rightblock <x> <y> <z>`
 
 Aliases: `right-click-block`, `useblock`
 
-Looks at and activates the block at the specified coordinates.
+Looks at and activates a block.
 
 ```text
 rightblock 101 64 -20
-useblock 101 64 -20
 ```
 
-The exact result depends on the block and held item. It may open a container, press a button, use a door, place or use an item against the block, or trigger another normal Minecraft interaction.
+The result depends on the block and held item: opening a container, using a door/button, placing an item, or another normal interaction.
 
-## Entity interaction commands
+## Entity interactions
 
-### Entity selector syntax
+### Selectors
 
-`leftentity` and `rightentity` accept these selector forms:
+`leftentity` and `rightentity` accept:
 
-- Exact player username: `Steve`
-- Explicit player username: `player:Steve`
-- Entity ID: `id:123`
-- Numeric entity ID: `123`
-- Exact entity name or display name: `zombie`
-- Partial entity name or display name: `villag`
+- exact player username: `Steve`
+- explicit player username: `player:Steve`
+- entity id: `id:123` or `123`
+- exact entity name/display name: `zombie`
+- partial entity name/display name: `villag`
 
-Examples:
-
-```text
-rightentity player:Steve
-rightentity id:123
-leftentity zombie
-```
-
-When multiple non-player entities match a name, the nearest visible match is selected. Entity IDs only work while that entity is currently visible and valid.
+When several non-player entities match a name, the nearest visible match is selected.
 
 ### `leftentity <selector>`
 
 Aliases: `left-click-entity`, `attack`
 
-Approaches, looks at, and attacks a target entity.
+Approaches, aims at, and attacks a target.
 
 ```text
-leftentity zombie
 attack player:EnemyName
-left-click-entity id:123
+leftentity zombie
 ```
 
-This command is guarded by the PvP service. It succeeds only while PvP is active and the target passes the configured attack policy. By default, valid targets are:
-
-- non-teammate players; and
-- hostile mobs.
-
-Teammates, passive mobs, and other protected entities are rejected. The PvP state and target policy are checked when the command is queued and again when it executes.
+The command is rejected unless PvP is active and the target passes the configured attack policy. Teammates and passive mobs are protected by default.
 
 ### `rightentity <selector>`
 
 Aliases: `right-click-entity`, `useentity`
 
-Approaches, looks at, and activates a visible entity.
+Approaches, aims at, and activates an entity.
 
 ```text
 rightentity villager
-useentity player:Steve
+rightentity player:Steve
 ```
 
-This is not treated as an attack and does not require PvP mode. The result depends on the entity and server, such as opening villager trading or interacting with an animal.
+This is not treated as an attack and does not require PvP mode.
 
 ## Equipment commands
 
-Item queries are normalized to lower-case underscore form. Spaces and hyphens are treated like underscores.
-
-Examples of equivalent queries:
-
-```text
-diamond_sword
-"diamond sword"
-diamond-sword
-```
-
-Exact item names and display names are preferred. Partial matching is supported, but an ambiguous query fails and reports several possible matches.
+Item queries are normalized to lower-case underscore form. Spaces and hyphens are equivalent to underscores. Exact matches are preferred; unambiguous partial matches are accepted.
 
 ### `equip <item> [destination]`
-
-Equips a matching inventory item to a destination.
 
 ```text
 equip "diamond sword"
 equip shield off-hand
 equip diamond_helmet head
-equip elytra torso
 ```
 
 The default destination is `hand`.
-
-Supported destinations and aliases:
 
 | Destination | Accepted names |
 | --- | --- |
@@ -367,26 +344,19 @@ Supported destinations and aliases:
 | Legs | `legs`, `leggings` |
 | Feet | `feet`, `boots` |
 
-The last argument is treated as a destination only when there is at least one preceding item argument and it matches a valid destination name.
-
 ### `armor [best|item]`
 
 Aliases: `equiparmor`
-
-Equips armor from the inventory.
 
 ```text
 armor
 armor best
 armor diamond_helmet
-equiparmor "iron chestplate"
 ```
 
-With no argument, or with `best`, the bot checks the `head`, `torso`, `legs`, and `feet` slots and equips upgrades it finds. The built-in ranking generally prefers netherite, diamond, iron, turtle, chainmail, gold, then leather, with a small bonus for enchantments.
+No argument or `best` equips upgrades for head, torso, legs, and feet. A named item must be recognized as armor for its slot.
 
-With a named item, the item must be recognized as armor for its slot. Recognized special cases include turtle helmets, carved pumpkins, and elytra.
-
-## Status-effect command
+## Status effects
 
 ### `effect <name|id>`
 
@@ -394,196 +364,142 @@ Aliases: `status`
 
 Requires the `status-effects` plugin.
 
-Checks whether a status effect is currently active on the bot.
-
 ```text
 effect "Fire Resistance"
 effect minecraft:speed
 effect 12
-status regeneration
 ```
 
-Effect-name matching ignores case, spaces, punctuation, and an optional `minecraft:` prefix. Numeric protocol effect IDs are also accepted.
+Matching ignores case, punctuation, spaces, and an optional `minecraft:` prefix. Active effects report their one-based level and remaining duration in ticks.
 
-An active effect reports its one-based level and remaining duration in ticks:
-
-```text
-Fire Resistance is active at level 1 for 420 tick(s).
-```
-
-An unknown effect name produces an error. A known but inactive effect is reported as inactive.
-
-## Teammate commands
+## Teammates
 
 ### `teammates <near|list|clear> [radius]`
 
 Aliases: `team`
 
-Requires the `teams` plugin. With no arguments, this command behaves like `teammates list`.
+Requires the `teams` plugin. With no operation, it behaves like `list`.
 
 #### `teammates near [radius]`
 
-Immediately replaces the entire custom teammate list with every visible player inside the radius.
+Immediately replaces the custom teammate list with every visible player inside the radius.
 
 ```text
 teammates near
 teammates near 10
-team near 7
 ```
 
-The default radius is `7` blocks. The value may be any non-negative number.
-
-This is intended for older or custom servers whose teams plugin does not populate vanilla scoreboard teams. The custom list is session-local and is not persisted across restarts.
+The default is `7` blocks. This is intended for older/custom servers that do not expose teams through vanilla scoreboard data.
 
 #### `teammates list`
 
-Lists the current custom teammate names.
-
-```text
-teammates list
-team list
-```
-
-Vanilla scoreboard teammates are still respected by PvP when `plugins.teams.useScoreboardTeams` is enabled, but this command lists only the custom teammate set.
+Lists the session-local custom teammate names. It does not list vanilla scoreboard teammates.
 
 #### `teammates clear`
 
-Clears the custom teammate list.
+Clears only the custom teammate list.
 
-```text
-teammates clear
-```
-
-It does not alter vanilla scoreboard teams.
-
-## PvP command
+## PvP
 
 ### `pvp [on|off|auto|status]`
 
-Requires the `pvp` plugin. With no argument, it reports status.
+Requires the `pvp` plugin. No argument reports status.
 
 ```text
-pvp
-pvp status
 pvp on
 pvp off
 pvp auto
+pvp status
 ```
 
-Modes:
+- `on`: manually keeps PvP eligible while valid targets exist.
+- `off`: disables PvP and stops current combat.
+- `auto`: removes the manual override and uses configured entry-point rules.
+- `status`: reports mode, active state, and locked target.
 
-- `on`: PvP is manually active whenever a valid target is available.
-- `off`: PvP is manually disabled and any current combat task is stopped.
-- `auto`: Manual override is removed; configured entry-point rules decide whether PvP is active.
-- `status`: Reports the current mode, active state, and locked target.
+Disabling PvP allows a retained follow mode to resume automatically.
 
-Accepted synonyms include `enabled` and `true` for on, `disabled` and `false` for off, and `config` and `default` for auto.
-
-Example response:
-
-```text
-PvP mode: auto; active: yes; target: player EnemyName.
-```
-
-PvP configuration controls entry points, target types, attack radius, attack timing, melee weapon selection, bow behavior, and unarmed retreat.
-
-## Social-behavior command
+## Social behavior
 
 ### `social [stare|mimic] [on|off|status]`
 
-Requires the `social` plugin. With no arguments, it reports both behavior states.
+Requires the `social` plugin.
 
 ```text
 social
-social stare status
-social stare on
 social stare off
 social mimic on
-social mimic off
 ```
 
-Behaviors:
+- `stare`: smoothly look back at a nearby player who appears to be staring at the bot.
+- `mimic`: respond after a looked-at player repeatedly sneaks, jumps, or shield-blocks.
 
-- `stare`: Smoothly look back at a nearby player who appears to be staring at the bot.
-- `mimic`: After a player the bot is looking at repeatedly sneaks, jumps, or shield-blocks, queue repeated matching actions.
+Runtime toggles do not rewrite `config.json`.
 
-The second argument defaults to `status`. Accepted toggle synonyms include `true`, `enable`, and `enabled` for on, and `false`, `disable`, and `disabled` for off.
-
-These changes affect only the current running bot process; they do not rewrite `config.json`.
-
-## Autonomy commands
+## Autonomy toggles
 
 ### `loot [on|off|status]`
 
-Requires the `autonomy` plugin. With no argument, it reports status.
+Requires the `autonomy` plugin.
 
 ```text
-loot
-loot status
 loot on
 loot off
+loot status
 ```
 
-Controls autonomous chest looting. Enabling it makes the bot search configured chest block types and withdraw items matching `plugins.autonomy.chestLooting.include` and not matching `exclude`.
-
-Accepted toggle synonyms include `true`, `enable`, and `enabled` for on, and `false`, `disable`, and `disabled` for off.
-
-This changes runtime state only. It does not modify the configuration file.
+Controls autonomous chest looting according to the configured block and item rules. This is a runtime-only toggle.
 
 ### `tossjunk [on|off|status]`
 
-Aliases: `autotoss`
-
-Requires the `autonomy` plugin. With no argument, it reports status.
+Alias: `autotoss`
 
 ```text
-tossjunk
 tossjunk on
-tossjunk off
 autotoss status
 ```
 
-Controls automatic disposal of configured items when the inventory is full. Matching is controlled by `plugins.autonomy.inventoryToss.include` and `exclude`.
+Controls disposal of configured items when the inventory is full. This is a runtime-only toggle.
 
-The bot only begins the automatic toss task when its inventory has no empty slots. It stops tossing once the configured minimum number of free slots has been reached or no matching item remains.
+Projectile dodging, eating, animal interactions, and ore mining currently have configuration toggles but no chat commands.
 
-Accepted toggle synonyms include `true`, `enable`, and `enabled` for on, and `false`, `disable`, and `disabled` for off.
-
-This changes runtime state only. It does not modify the configuration file.
-
-## Example plugin command
+## Example plugin commands
 
 ### `hello`
 
-The project includes `plugins/hello.js` as an example of registering a command from a user plugin. It is disabled by default:
-
-```json
-"hello": {
-  "enabled": false,
-  "message": "Hello from a custom plugin!"
-}
-```
-
-Enable it by setting `plugins.hello.enabled` to `true` and restarting the bot.
+The project includes `plugins/hello.js` as an example. It is disabled by default under `plugins.hello.enabled`.
 
 ```text
 hello
 ```
 
-It replies with the configured message followed by the sender's username.
+When enabled, it replies with the configured example message and the sender’s username.
+
+The more extensively commented `example-*.js` plugins add the following commands when their matching configuration entries are enabled:
+
+| Command | Example plugin | Demonstrates |
+| --- | --- | --- |
+| `example-echo <text>` | `example-command` | Immediate commands, aliases, arguments, replies, and cleanup. |
+| `example-greet` | `example-config` | Reading plugin-specific configuration. |
+| `example-wait [milliseconds]` | `example-queued-task` | Serialized, cancellable tasks. |
+| `example-time` | `example-service-user` | Consuming the `exampleClock` service from `example-service-provider`. |
+
+See [Plugin authoring](docs/PLUGINS.md) before enabling or copying these examples.
 
 ## Plugin availability
 
-Commands are registered only when their providing plugin loads successfully.
+Commands register only when their providing plugin loads successfully.
 
-| Commands | Required plugin or service |
+| Commands | Provider |
 | --- | --- |
-| Core, queue, movement, interaction, and equipment commands | `commands`, `tasks`, and `actions` |
-| `effect` / `status` | `status-effects` |
-| `teammates` / `team` | `teams` |
+| General, queue, movement, interactions, equipment | `commands`, with `tasks` and `actions` |
+| `follow` | `follow` |
+| `effect` | `status-effects` |
+| `teammates` | `teams` |
 | `pvp` | `pvp` |
 | `social` | `social` |
-| `loot`, `tossjunk` / `autotoss` | `autonomy` |
-| `hello` | User plugin `hello`, disabled by default |
+| `loot`, `tossjunk` | `autonomy` |
+| `hello` | disabled example user plugin |
+| `example-echo`, `example-greet`, `example-wait`, `example-time` | disabled copyable example plugins |
 
-The live `help` command is the authoritative list for the currently running configuration because it includes only commands that were actually registered.
+Use `help` on the running bot for the exact command set available under its current configuration.

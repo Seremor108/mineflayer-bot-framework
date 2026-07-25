@@ -16,6 +16,7 @@ test('required documentation files exist and are linked from the README', () => 
   const required = [
     'docs/COMMANDS.md',
     'docs/CONFIGURATION.md',
+    'docs/WEB_CONSOLE.md',
     'docs/PLUGINS.md',
     'docs/FOLLOW_MODE.md',
     'docs/PATHFINDING_SCAFFOLDING.md'
@@ -28,7 +29,7 @@ test('required documentation files exist and are linked from the README', () => 
 })
 
 test('the command reference includes every built-in command', () => {
-  const commands = read('docs/COMMANDS.md')
+  const references = ['COMMANDS.md', 'docs/COMMANDS.md']
   const names = [
     'help',
     'ping',
@@ -61,8 +62,41 @@ test('the command reference includes every built-in command', () => {
     'example-time'
   ]
 
-  for (const name of names) {
-    assert.equal(commands.includes('`' + name), true, `missing command documentation for ${name}`)
+  for (const file of references) {
+    const commands = read(file)
+    for (const name of names) {
+      assert.equal(commands.includes('`' + name), true, `${file} is missing command documentation for ${name}`)
+    }
+  }
+})
+
+test('the root and docs command references stay synchronized', () => {
+  const normalizeRootReference = contents => contents
+    .replace(/^#[^\n]+/, '# Command reference')
+    .replace(/\]\(docs\/(FOLLOW_MODE|PLUGINS)\.md\)/g, ']($1.md)')
+
+  assert.equal(normalizeRootReference(read('COMMANDS.md')), read('docs/COMMANDS.md'))
+})
+
+test('local Markdown links resolve', () => {
+  const files = [
+    'README.md',
+    'CHANGELOG.md',
+    'COMMANDS.md',
+    ...fs.readdirSync(path.join(ROOT, 'docs'))
+      .filter(file => file.endsWith('.md'))
+      .map(file => path.join('docs', file))
+  ]
+
+  for (const file of files) {
+    const contents = read(file)
+    for (const match of contents.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+      const target = match[1].split('#')[0]
+      if (!target || /^[a-z]+:/i.test(target)) continue
+
+      const resolved = path.resolve(ROOT, path.dirname(file), target)
+      assert.equal(fs.existsSync(resolved), true, `${file} links to missing local target ${match[1]}`)
+    }
   }
 })
 
@@ -70,16 +104,18 @@ test('general documentation labels match the package version', () => {
   const version = require('../package.json').version
   const expected = `Mineflayer Bot Framework v${version}`
 
-  for (const file of ['COMMANDS.md', 'docs/COMMANDS.md', 'docs/CONFIGURATION.md']) {
+  for (const file of ['COMMANDS.md', 'docs/COMMANDS.md', 'docs/CONFIGURATION.md', 'docs/WEB_CONSOLE.md']) {
     assert.equal(read(file).includes(expected), true, `${file} should identify ${expected}`)
   }
 })
 
-test('the README documents v1.6 follow priority and plugin order', () => {
+test('the README documents v1.6 follow priority, web console, and plugin order', () => {
   const readme = read('README.md')
   assert.match(readme, /persistent follow mode: `10`/)
   assert.match(readme, /6\. `follow`\s+7\. `commands`/)
   assert.match(readme, /follow off/)
+  assert.match(readme, /11\. `web-console` when explicitly enabled/)
+  assert.match(readme, /arbitrary JavaScript execution/)
 })
 
 test('README Markdown tables have consistent unescaped column separators', () => {

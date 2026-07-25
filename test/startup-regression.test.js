@@ -14,7 +14,8 @@ const BUILT_IN_PLUGINS = [
   ['commands', '../src/plugins/commands-plugin'],
   ['social', '../src/plugins/social'],
   ['autonomy', '../src/plugins/autonomy'],
-  ['safety', '../src/plugins/safety']
+  ['safety', '../src/plugins/safety'],
+  ['web-console', '../src/plugins/web-console']
 ]
 
 test('every built-in plugin exports a valid name and setup function', () => {
