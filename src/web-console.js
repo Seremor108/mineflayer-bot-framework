@@ -432,7 +432,6 @@ function waitForResult (promise, timeoutMs) {
   let timer
   const timeout = new Promise((resolve, reject) => {
     timer = setTimeout(() => reject(new Error(`Asynchronous evaluation exceeded ${timeoutMs} ms.`)), timeoutMs)
-    timer.unref?.()
   })
 
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
