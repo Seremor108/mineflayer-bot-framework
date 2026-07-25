@@ -89,6 +89,14 @@
       "sendPrivateReplies": true,
       "notifyTaskCompletion": true
     },
+    "web-console": {
+      "enabled": false,
+      "host": "0.0.0.0",
+      "port": 3000,
+      "token": null,
+      "evaluationTimeoutMs": 5000,
+      "maxBodyBytes": 65536
+    },
     "social": {
       "enabled": true,
       "tickIntervalMs": 150,

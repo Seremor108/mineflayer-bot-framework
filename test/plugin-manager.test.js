@@ -99,10 +99,47 @@ test('skips plugins disabled in configuration', async () => {
   assert.deepEqual(manager.list(), [])
 })
 
+test('supports plugins that require explicit opt-in', async () => {
+  let loaded = false
+  const plugin = {
+    name: 'opt-in',
+    enabledByDefault: false,
+    setup () { loaded = true }
+  }
+  const disabledManager = new PluginManager({
+    bot: new EventEmitter(),
+    logger: createLogger()
+  })
+
+  assert.equal(await disabledManager.load(plugin), false)
+  assert.equal(loaded, false)
+
+  const enabledManager = new PluginManager({
+    bot: new EventEmitter(),
+    logger: createLogger(),
+    config: { plugins: { 'opt-in': { enabled: true } } }
+  })
+
+  assert.equal(await enabledManager.load(plugin), true)
+  assert.equal(loaded, true)
+  await enabledManager.unloadAll()
+})
+
 test('shared validation rejects invalid lifecycle hooks', () => {
   assert.throws(
     () => validatePlugin({ name: 'bad-teardown', setup () {}, teardown: true }, 'test'),
     /teardown must be a function/
+  )
+})
+
+test('shared validation rejects invalid default activation metadata', () => {
+  assert.throws(
+    () => validatePlugin({
+      name: 'bad-default',
+      enabledByDefault: 'no',
+      setup () {}
+    }, 'test'),
+    /enabledByDefault must be a boolean/
   )
 })
 

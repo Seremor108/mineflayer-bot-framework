@@ -1,6 +1,6 @@
 # Command reference
 
-This document describes every chat command included in **Mineflayer Bot Framework v1.6.2**.
+This document describes every chat command included in **Mineflayer Bot Framework v1.6.3**.
 
 ## Sending commands
 

@@ -15,6 +15,7 @@ const commandsPlugin = require('./plugins/commands-plugin')
 const socialPlugin = require('./plugins/social')
 const autonomyPlugin = require('./plugins/autonomy')
 const safetyPlugin = require('./plugins/safety')
+const webConsolePlugin = require('./plugins/web-console')
 
 const ROOT_PATH = path.join(__dirname, '..')
 const CONFIG_PATH = path.join(ROOT_PATH, 'config.json')
@@ -121,6 +122,7 @@ async function connect () {
     await currentManager.load(socialPlugin, 'built-in social plugin')
     await currentManager.load(autonomyPlugin, 'built-in autonomy plugin')
     await currentManager.load(safetyPlugin, 'built-in safety plugin')
+    await currentManager.load(webConsolePlugin, 'built-in web-console plugin')
     await currentManager.loadDirectory(USER_PLUGINS_PATH)
   } catch (error) {
     console.error(error)

@@ -79,7 +79,7 @@ Prefer `context.on` and `context.once` to calling `bot.on` directly. Register cl
 - Use `context.bot` for Mineflayer state and APIs such as entities, inventory, chat, and world blocks.
 - Use `context.pluginConfig` for your plugin's own settings. `context.config` exposes the complete root configuration when integration with a global option is genuinely required.
 - Use `context.requireService('commands')` to register commands and `context.requireService('tasks')` or `context.requireService('actions')` for lower-level queue/action integration.
-- Optional built-in services include `statusEffects`, `teams`, `pvp`, `follow`, `social`, and `autonomy`. Retrieve optional integrations with `getService` so your plugin can still load when their providers are disabled.
+- Optional built-in services include `statusEffects`, `teams`, `pvp`, `follow`, `social`, `autonomy`, and the opt-in `webConsole`. Retrieve optional integrations with `getService` so your plugin can still load when their providers are disabled.
 - Run `plugins services` as an AllowedUser to see service names and their provider plugins in a live bot.
 - Inspect `src/plugins/` to see how built-ins connect services, then inspect the corresponding `src/*-service.js` file for the methods that service exposes.
 

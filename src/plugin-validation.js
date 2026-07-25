@@ -23,6 +23,10 @@ function validatePlugin (plugin, source = 'inline') {
     throw new TypeError(`Plugin "${plugin.name}" teardown must be a function when provided.`)
   }
 
+  if (plugin.enabledByDefault !== undefined && typeof plugin.enabledByDefault !== 'boolean') {
+    throw new TypeError(`Plugin "${plugin.name}" enabledByDefault must be a boolean when provided.`)
+  }
+
   return plugin
 }
 
