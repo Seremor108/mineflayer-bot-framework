@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Remove the overwritten legacy command plugin adapter from the command helper module.
+- Clarify plugin activation and service dependencies, and document the copyable example configuration options.
+
 - Migrate installation, CI, and development commands to pnpm 10.34.6 with a pnpm lockfile and root `shamefully-hoist=true` configuration.
 
 - Require Node.js 22 or newer, matching Mineflayer, and validate on Node.js 22 and 24 with strict engine checks.
