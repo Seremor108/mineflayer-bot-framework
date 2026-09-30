@@ -330,6 +330,8 @@ src/autonomy-service.js               Autonomous task scheduling and cooldowns
 src/autonomy-behaviors.js             Projectile, animal, ore, and food actions
 src/web-console.js                     Authenticated HTTP console and JavaScript evaluator
 src/web-console-page.js                Dependency-free browser console interface
+src/plugins/commands-plugin.js       Command plugin lifecycle and diagnostics wiring
+src/plugins/commands.js              Command registration and parsing helpers
 src/plugins/                          Built-in plugin adapters
 docs/COMMANDS.md                      Complete command reference
 docs/CONFIGURATION.md                 Complete configuration reference

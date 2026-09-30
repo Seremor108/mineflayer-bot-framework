@@ -40,7 +40,7 @@ Intentional shutdown disables reconnection.
 
 ## Plugin activation
 
-Every built-in plugin accepts an `enabled` option. A plugin set to `false` is not loaded, does not provide its service, and does not register its commands.
+Every built-in plugin accepts an `enabled` option. A plugin with `plugins.<name>.enabled` set to `false` is not loaded, does not provide its service, and does not register its commands.
 
 ```json
 "plugins": {
@@ -48,7 +48,9 @@ Every built-in plugin accepts an `enabled` option. A plugin set to `false` is no
 }
 ```
 
-Dependencies matter. For example, `follow` requires `tasks`, `actions`, and normally `pvp`; `commands` must load after the services whose commands it exposes.
+Dependencies matter. `follow` requires `tasks` and `actions`; its `pvp` integration is optional. `pvp` requires `tasks`, `actions`, and `teams`; `safety` requires `tasks`, `actions`, and `status-effects`. `commands` requires `tasks` and `actions` and loads after its optional service providers. `social` and `autonomy` require `tasks`, `actions`, and `commands` and load afterward.
+
+The `enabled` property controls activation, not a bare boolean in place of the plugin's configuration object. Disabling a required provider also requires disabling its dependent plugins.
 
 ## `tasks`
 
@@ -513,6 +515,18 @@ Only visible configured ores are selected. The behavior attempts to equip a suit
 ```
 
 This config belongs to `plugins/hello.js`, the disabled example user plugin. Enabling it registers the `hello` command.
+
+## Copyable `example-*` plugins
+
+All six templates are disabled in `config.example.json`. Set `plugins.<name>.enabled` to `true` to load one. Their extra settings are:
+
+| Plugin | Option | Code default | Description |
+| --- | --- | --- | --- |
+| `example-config` | `greeting` | `Hello` | Greeting text. The example configuration overrides this with `Hello from a configurable plugin`. |
+| `example-config` | `includeUsername` | `true` | Include the command sender's name unless explicitly `false`. |
+| `example-events` | `heartbeatMs` | `30000` | Logging interval in milliseconds, clamped to at least `1000`; zero or nonnumeric values use the default. |
+
+`example-command`, `example-queued-task`, `example-service-provider`, and `example-service-user` have no additional configuration options. The command examples require `commands`; `example-queued-task` also requires `tasks`. Enable `example-service-provider` before `example-service-user`, which consumes its `exampleClock` service. See [Plugin authoring](PLUGINS.md) for the template files and copying instructions.
 
 ## Runtime-only changes
 
