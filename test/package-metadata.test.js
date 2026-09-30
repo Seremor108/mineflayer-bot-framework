@@ -3,17 +3,15 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const packageJson = require('../package.json')
-const packageLock = require('../package-lock.json')
+const fs = require('node:fs')
+const path = require('node:path')
 
-test('package-lock root metadata matches package.json', () => {
-  const lockRoot = packageLock.packages['']
-
-  assert.equal(packageLock.name, packageJson.name)
-  assert.equal(packageLock.version, packageJson.version)
-  assert.equal(lockRoot.name, packageJson.name)
-  assert.equal(lockRoot.version, packageJson.version)
-  assert.deepEqual(lockRoot.engines, packageJson.engines)
-  assert.deepEqual(lockRoot.dependencies, packageJson.dependencies)
+test('project pins pnpm and commits its lockfile', () => {
+  assert.match(packageJson.packageManager, /^pnpm@10\.\d+\.\d+$/)
+  const root = path.join(__dirname, '..')
+  assert.ok(fs.existsSync(path.join(root, 'pnpm-lock.yaml')))
+  assert.equal(fs.existsSync(path.join(root, 'package-lock.json')), false)
+  assert.match(fs.readFileSync(path.join(root, '.npmrc'), 'utf8'), /^shamefully-hoist=true$/m)
 })
 
 test('authentication dependencies can generate UUIDs with the security overrides', () => {
