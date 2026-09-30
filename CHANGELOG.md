@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Require Node.js 22 or newer, matching Mineflayer, and validate on Node.js 22 and 24 with strict engine checks.
+- Update Mineflayer to 4.39.0 and refresh the lockfile; scope patched CommonJS `uuid` 11.1.1 overrides to the authentication dependencies.
+- Wait for asynchronous plugin setup before unloading, reject new loads during shutdown, and share concurrent cleanup operations.
+- Prevent web-console runtime syntax errors from retrying commands that have already produced side effects.
+- Add regression coverage for shutdown races, authentication dependency compatibility, and console evaluation.
+
 ## 1.6.3
 
 - Added an opt-in `web-console` plugin serving a dependency-free browser console over HTTP.

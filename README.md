@@ -4,14 +4,14 @@ A CommonJS Mineflayer project with lifecycle plugins, direct-message commands, s
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 22 or newer (Node.js 24 LTS recommended)
 - access to a Minecraft Java Edition server
 - permission to automate a client on that server
 
 ## Setup
 
 ```bash
-npm install
+npm ci
 cp config.example.json config.json
 npm start
 ```
@@ -289,6 +289,10 @@ The disabled `example-*.js` plugins demonstrate immediate commands, queued tasks
 See [Plugin authoring and developer tools](docs/PLUGINS.md) for lifecycle, context, cleanup, command, task, configuration, diagnostics, and testing guidance.
 
 ## Development
+
+CI validates locked dependencies on Node.js 22 and 24 with engine checks enabled.
+The authentication dependencies use scoped `uuid` 11.1.1 overrides to address
+[GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq) while retaining CommonJS support. Revisit these overrides when the upstream packages adopt a patched version.
 
 ```bash
 npm run check

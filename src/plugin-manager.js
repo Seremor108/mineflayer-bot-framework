@@ -53,6 +53,15 @@ class PluginManager {
     const context = this.createContext(name, pluginConfig, record.cleanups)
     record.context = context
 
+    // Unload must wait for setup to settle so it also sees resources registered
+    // after an await (for example, a web console that is still listening).
+    record.ready = this.finishLoading(record, context, source)
+    return record.ready
+  }
+
+  async finishLoading (record, context, source) {
+    const { plugin } = record
+    const { name } = plugin
     try {
       const result = await plugin.setup(context)
 
@@ -101,7 +110,18 @@ class PluginManager {
     const record = this.plugins.get(name)
     if (!record) return false
 
-    this.plugins.delete(name)
+    if (!record.unloading) record.unloading = this.finishUnloading(name, record)
+    return record.unloading
+  }
+
+  async finishUnloading (name, record) {
+    try {
+      await record.ready
+    } catch {
+      // Failed setup already ran its cleanups.
+      return false
+    }
+
     record.status = 'unloading'
 
     if (typeof record.plugin.teardown === 'function') {
@@ -113,21 +133,25 @@ class PluginManager {
     }
 
     await runCleanups(record.cleanups, this.logger, name)
+    this.plugins.delete(name)
     record.status = 'unloaded'
     this.logger.log(`[plugin:${name}] Unloaded.`)
     return true
   }
 
   async unloadAll () {
-    if (this.disposed && this.plugins.size === 0) return
+    if (this.unloadingAll) return this.unloadingAll
+    this.disposed = true
+    this.unloadingAll = this.finishUnloadingAll()
+    return this.unloadingAll
+  }
 
+  async finishUnloadingAll () {
     const names = [...this.plugins.keys()].reverse()
 
     for (const name of names) {
       await this.unload(name)
     }
-
-    this.disposed = true
   }
 
   list () {

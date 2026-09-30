@@ -10,9 +10,9 @@ const workflow = fs.readFileSync(
   'utf8'
 )
 
-test('CI validates the locked dependency tree on Node.js 18 and 20', () => {
-  assert.match(workflow, /node-version: \[18, 20\]/)
-  assert.match(workflow, /run: npm ci/)
+test('CI validates the locked dependency tree on Node.js 22 and 24', () => {
+  assert.match(workflow, /node-version: \[22, 24\]/)
+  assert.match(workflow, /run: npm ci --engine-strict/)
   assert.doesNotMatch(workflow, /rm -f package-lock\.json/)
   assert.doesNotMatch(workflow, /\bnpm install\b/)
 })
