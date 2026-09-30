@@ -250,19 +250,22 @@ function createWebConsoleEvaluator ({
 
 function runSource (source, context, timeoutMs) {
   const options = { timeout: timeoutMs, displayErrors: true }
+  let script
 
   try {
-    return new vm.Script(source, { filename: 'web-console.js' }).runInContext(context, options)
+    script = new vm.Script(source, { filename: 'web-console.js' })
   } catch (error) {
     if (!(error instanceof SyntaxError) || !containsAwait(source)) throw error
   }
+  if (script) return script.runInContext(context, options)
 
   try {
     const expression = `(async () => (${source}\n))()`
-    return new vm.Script(expression, { filename: 'web-console.js' }).runInContext(context, options)
+    script = new vm.Script(expression, { filename: 'web-console.js' })
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
   }
+  if (script) return script.runInContext(context, options)
 
   const statements = `(async () => {\n${source}\n})()`
   return new vm.Script(statements, { filename: 'web-console.js' }).runInContext(context, options)

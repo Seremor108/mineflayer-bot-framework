@@ -170,3 +170,15 @@ test('validates web console network and authentication settings', () => {
     /port must be an integer/
   )
 })
+
+test('a runtime SyntaxError does not retry code that already caused side effects', async () => {
+  let calls = 0
+  const evaluator = createWebConsoleEvaluator({
+    bot: { fail () { calls += 1; throw new SyntaxError('host failure') } },
+    logger: createLogger()
+  })
+  const response = await evaluator.evaluate('bot.fail(); // await')
+  assert.equal(response.ok, false)
+  assert.match(response.error, /host failure/)
+  assert.equal(calls, 1)
+})
