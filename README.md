@@ -5,15 +5,25 @@ A CommonJS Mineflayer project with lifecycle plugins, direct-message commands, s
 ## Requirements
 
 - Node.js 22 or newer (Node.js 24 LTS recommended)
+- pnpm 10.34.6 (installation command below)
 - access to a Minecraft Java Edition server
 - permission to automate a client on that server
+
+## Package manager
+
+Use pnpm 10.34.6 (pinned in `package.json`) with Node.js 22 or newer.
+The root `.npmrc` sets `shamefully-hoist=true`. Stay on the pinned pnpm major: pnpm 11 moves hoisting configuration out of `.npmrc`.
+`pnpm-lock.yaml` is the committed dependency lockfile; use `pnpm add` or `pnpm update` for dependency changes and commit the resulting lockfile.
+The scoped authentication overrides live in `pnpm-workspace.yaml`.
+When switching an existing npm checkout, remove its old `node_modules` directory before running `pnpm install --frozen-lockfile`.
 
 ## Setup
 
 ```bash
-npm ci
+npm install --global pnpm@10.34.6
+pnpm install --frozen-lockfile
 cp config.example.json config.json
-npm start
+pnpm start
 ```
 
 On Windows Command Prompt, use `copy config.example.json config.json` instead of `cp`.
@@ -279,9 +289,9 @@ Context provides `bot`, complete `config`, frozen `pluginConfig`, a prefixed log
 Plugin authors can scaffold, validate, and smoke-test user plugins without connecting to Minecraft:
 
 ```bash
-npm run plugin:create -- my-plugin
-npm run plugin:validate
-npm run plugin:test -- plugins/my-plugin.js
+pnpm run plugin:create my-plugin
+pnpm run plugin:validate
+pnpm run plugin:test plugins/my-plugin.js
 ```
 
 The disabled `example-*.js` plugins demonstrate immediate commands, queued tasks, Mineflayer events, configuration, cleanup, and shared services. They are commented templates intended to be copied and renamed.
@@ -295,8 +305,8 @@ The authentication dependencies use scoped `uuid` 11.1.1 overrides to address
 [GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq) while retaining CommonJS support. Revisit these overrides when the upstream packages adopt a patched version.
 
 ```bash
-npm run check
-npm test
+pnpm run check
+pnpm test
 ```
 
 The suite covers task interruption and resumption, command parsing, plugin cleanup, web-console authentication and evaluation, item rules, effects, teammates, follow mode, social detection, projectile/falling/heat safety, autonomous animals/ores/food, PvP filtering, and scaffold fallback.

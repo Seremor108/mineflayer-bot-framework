@@ -5,7 +5,7 @@ const path = require('node:path')
 const { PLUGIN_NAME_PATTERN } = require('../src/plugin-validation')
 
 const name = String(process.argv[2] || '').trim()
-if (!name) fail('Usage: npm run plugin:create -- <name>')
+if (!name) fail('Usage: pnpm run plugin:create <name>')
 if (!PLUGIN_NAME_PATTERN.test(name)) fail('Plugin names may contain letters, numbers, hyphens, and underscores, and must start with a letter or number.')
 
 const root = path.join(__dirname, '..')

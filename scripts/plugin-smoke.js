@@ -6,7 +6,7 @@ const { createMockCommandService, createPluginHarness } = require('../test/helpe
 
 const target = process.argv[2]
 if (!target) {
-  console.error('Usage: npm run plugin:test -- <plugin-file>')
+  console.error('Usage: pnpm run plugin:test <plugin-file>')
   process.exit(1)
 }
 

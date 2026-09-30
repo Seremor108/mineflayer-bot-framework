@@ -5,9 +5,9 @@ User plugins are CommonJS modules placed directly in `plugins/`. They load alpha
 ## Create and check a plugin
 
 ```bash
-npm run plugin:create -- greeting
-npm run plugin:validate
-npm run plugin:test -- plugins/greeting.js
+pnpm run plugin:create greeting
+pnpm run plugin:validate
+pnpm run plugin:test plugins/greeting.js
 ```
 
 `plugin:create` generates a minimal listener plugin. `plugin:validate` loads plugin modules and applies the same structural validation used by the runtime. `plugin:test` performs a lifecycle smoke test with a mock bot and command service, then verifies that services and commands are cleaned up.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Migrate installation, CI, and development commands to pnpm 10.34.6 with a pnpm lockfile and root `shamefully-hoist=true` configuration.
+
 - Require Node.js 22 or newer, matching Mineflayer, and validate on Node.js 22 and 24 with strict engine checks.
 - Update Mineflayer to 4.39.0 and refresh the lockfile; scope patched CommonJS `uuid` 11.1.1 overrides to the authentication dependencies.
 - Wait for asynchronous plugin setup before unloading, reject new loads during shutdown, and share concurrent cleanup operations.

@@ -23,23 +23,26 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
+          cache: pnpm
           registry-url: https://registry.npmjs.org
 
       - name: Install locked dependencies
-        run: npm ci --engine-strict
+        run: pnpm install --frozen-lockfile --engine-strict
 
       - name: Check syntax and configuration
         run: |
-          npm run check
+          pnpm run check
           node -e "JSON.parse(require('node:fs').readFileSync('config.example.json', 'utf8'))"
 
       - name: Run tests
-        run: npm test
+        run: pnpm test
 
   package:
     name: Build release archive
