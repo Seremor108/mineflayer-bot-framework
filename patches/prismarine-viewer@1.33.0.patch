@@ -1,0 +1,37 @@
+diff --git a/lib/mineflayer.js b/lib/mineflayer.js
+--- a/lib/mineflayer.js
++++ b/lib/mineflayer.js
+@@ -1,7 +1,7 @@
+ const EventEmitter = require('events')
+-const { WorldView } = require('../viewer')
++const { WorldView } = require('../viewer/lib/worldView')
+
+-module.exports = (bot, { viewDistance = 6, firstPerson = false, port = 3000, prefix = '' }) => {
++module.exports = (bot, { viewDistance = 6, firstPerson = false, port = 3000, prefix = '', host = '127.0.0.1' }) => {
+   const express = require('express')
+
+   const app = express()
+@@ -78,14 +78,15 @@
+     })
+   })
+
+-  http.listen(port, () => {
+-    console.log(`Prismarine viewer web server running on *:${port}`)
+-  })
+-
+-  bot.viewer.close = () => {
+-    http.close()
+-    for (const socket of sockets) {
+-      socket.disconnect()
++  bot.viewer.close = (callback) => {
++    http.close(callback)
++    for (const socket of [...sockets]) {
++      socket.disconnect(true)
+     }
+   }
++
++  http.listen(port, host)
++  return http
+ }
++
++module.exports.supportsListenHost = true

@@ -247,6 +247,10 @@ When enabled, startup logs print a token-bearing URL. Open it locally or replace
 
 The console grants arbitrary JavaScript execution in the bot process. It is disabled by default, bearer-authenticated, and intended only for trusted networks. Do not expose its port directly to the internet. See [Local-network JavaScript console](docs/WEB_CONSOLE.md) for setup, bindings, examples, and the complete security model.
 
+## Live bot viewer
+
+Set `plugins.viewer.enabled` to `true` in `config.json` to see the bot's world in a browser. After the bot spawns, open the loopback URL printed in the terminal (normally `http://127.0.0.1:3001`). The viewer defaults to first person, runs separately from the JavaScript console, and does not accept bot commands. See [Live bot viewer](docs/VIEWER.md) for setup and troubleshooting.
+
 ## Plugin order and services
 
 Built-ins load in dependency order:
@@ -262,7 +266,8 @@ Built-ins load in dependency order:
 9. `autonomy`
 10. `safety`
 11. `web-console` when explicitly enabled
-12. user plugins from `plugins/`, alphabetically
+12. `viewer` when explicitly enabled
+13. user plugins from `plugins/`, alphabetically
 
 A user plugin exports `{ name, setup(context) }`. Tracked listeners and cleanup functions are removed during disconnect or shutdown.
 

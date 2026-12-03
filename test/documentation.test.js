@@ -17,6 +17,7 @@ test('required documentation files exist and are linked from the README', () => 
     'docs/COMMANDS.md',
     'docs/CONFIGURATION.md',
     'docs/WEB_CONSOLE.md',
+    'docs/VIEWER.md',
     'docs/PLUGINS.md',
     'docs/FOLLOW_MODE.md',
     'docs/PATHFINDING_SCAFFOLDING.md'

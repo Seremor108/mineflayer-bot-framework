@@ -268,6 +268,16 @@ See [Follow player mode](FOLLOW_MODE.md).
 
 The root `commandPrefix` and `allowedUsers` options also affect this plugin. See [Command reference](COMMANDS.md).
 
+## `viewer`
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `enabled` | `false` | Set to `true` to start a live world view after the bot spawns. |
+| `port` | `3001` | Local HTTP port on `127.0.0.1`. Set to `0` to select a free port. |
+| `firstPerson` | `true` | Use the bot's camera. Set to `false` for a third-person view. |
+
+See [Live bot viewer](VIEWER.md). The viewer requires no change to the web console or chat commands.
+
 ## `web-console`
 
 ```json
