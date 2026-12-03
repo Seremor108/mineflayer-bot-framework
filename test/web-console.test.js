@@ -2,6 +2,8 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const vm = require('node:vm')
+const { WEB_CONSOLE_PAGE } = require('../src/web-console-page')
 const {
   createWebConsoleEvaluator,
   normalizeSettings,
@@ -95,8 +97,9 @@ test('reports thrown errors and interrupts synchronous runaway code', async () =
 test('serves the browser console and requires bearer authentication for APIs', async t => {
   const logger = createLogger()
   const token = 'test-console-token-1234'
+  let evaluations = 0
   const webConsole = await startWebConsole({
-    bot: { username: 'TestBot' },
+    bot: { username: 'TestBot', countEvaluation: () => ++evaluations },
     pluginConfig: {
       host: '127.0.0.1',
       port: 0,
@@ -113,10 +116,26 @@ test('serves the browser console and requires bearer authentication for APIs', a
 
   const page = await fetch(webConsole.url)
   assert.equal(page.status, 200)
-  assert.match(await page.text(), /Mineflayer Web Console/)
+  assert.equal(page.headers.get('cache-control'), 'no-store')
+  const pageText = await page.text()
+  assert.match(pageText, /Mineflayer command cheat sheet/)
+  assert.match(pageText, /\/msg BarebonesBot help/)
+  assert.ok(!pageText.includes(token), 'the public page must not contain credentials')
 
-  const unauthorized = await fetch(`${webConsole.url}api/context`)
-  assert.equal(unauthorized.status, 401)
+  for (const headers of [{}, { authorization: 'Bearer invalid-test-token' }]) {
+    const unauthorized = await fetch(`${webConsole.url}api/context`, { headers })
+    assert.equal(unauthorized.status, 401)
+    assert.match(unauthorized.headers.get('www-authenticate'), /^Bearer /)
+    assert.deepEqual(Object.keys(await unauthorized.json()), ['error'])
+
+    const refused = await fetch(`${webConsole.url}api/evaluate`, {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ code: 'bot.countEvaluation()' })
+    })
+    assert.equal(refused.status, 401)
+  }
+  assert.equal(evaluations, 0, 'failed authentication must not evaluate commands')
 
   const headers = { authorization: `Bearer ${token}` }
   const context = await fetch(`${webConsole.url}api/context`, { headers })
@@ -151,6 +170,60 @@ test('serves the browser console and requires bearer authentication for APIs', a
   assert.equal(oversized.status, 413)
   assert.equal(logger.entries.some(entry => String(entry[1]).includes(token)), true)
 })
+
+test('browser launch URL connects, clears the fragment, and remembers only an accepted token', async t => {
+  const key = 'mineflayer-console-token'
+  const token = 'test-console-#token%1234'
+  const webConsole = await startWebConsole({
+    bot: { username: 'TestBot' },
+    pluginConfig: { port: 0, token },
+    logger: createLogger()
+  })
+  t.after(() => webConsole.close())
+  assert.equal(webConsole.launchUrl, `${webConsole.url}#${encodeURIComponent(token)}`)
+
+  const store = new Map()
+  const launch = await bootConsole(webConsole.launchUrl, store)
+  assert.equal(launch.status, 'Connected · TestBot')
+  assert.equal(launch.removedFragment, '/')
+  assert.equal(store.get(key), token)
+
+  const rejected = await bootConsole(`${webConsole.url}#incorrect-test-token`, store)
+  assert.equal(rejected.status, 'Connection failed')
+  assert.equal(rejected.removedFragment, '/')
+  assert.equal(store.get(key), token, 'do not replace a working session with a rejected token')
+
+  const reload = await bootConsole(webConsole.url, store)
+  assert.equal(reload.status, 'Connected · TestBot')
+})
+
+async function bootConsole (url, store) {
+  const location = new URL(url)
+  const elements = new Map()
+  let removedFragment
+  function element () {
+    return { addEventListener () {}, append () {}, focus () {} }
+  }
+  const sandbox = {
+    document: {
+      querySelector (selector) {
+        if (!elements.has(selector)) elements.set(selector, element())
+        return elements.get(selector)
+      },
+      createElement: element
+    },
+    location,
+    window: { history: { replaceState: (_state, _title, path) => { removedFragment = path } } },
+    sessionStorage: {
+      getItem: key => store.get(key),
+      setItem: (key, value) => store.set(key, value)
+    },
+    fetch: (path, options) => fetch(new URL(path, location), options)
+  }
+  await vm.runInNewContext(WEB_CONSOLE_PAGE.split('<script>')[1].split('</script>')[0], sandbox)
+
+  return { status: elements.get('#status').textContent, removedFragment }
+}
 
 test('validates web console network and authentication settings', () => {
   assert.deepEqual(normalizeSettings({}), {

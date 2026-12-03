@@ -89,6 +89,11 @@
       "sendPrivateReplies": true,
       "notifyTaskCompletion": true
     },
+    "viewer": {
+      "enabled": false,
+      "port": 3001,
+      "firstPerson": true
+    },
     "web-console": {
       "enabled": false,
       "host": "0.0.0.0",

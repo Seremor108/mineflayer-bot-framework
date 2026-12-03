@@ -148,6 +148,10 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
       font: 13px/1.5 system-ui, sans-serif;
     }
 
+    .cheatsheet summary { cursor: pointer; color: var(--text); }
+    .cheatsheet ul { padding-left: 20px; }
+    .cheatsheet code { overflow-wrap: anywhere; }
+
     code { color: #c9d1d9; }
 
     @media (max-width: 650px) {
@@ -182,9 +186,24 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
     </div>
 
     <p class="hints">
-      <strong>Ctrl/⌘ + Enter</strong> runs a command. Try <code>bot.entity.position</code>,
-      <code>framework.listServices()</code>, or <code>await bot.lookAt(bot.entity.position.offset(1, 0, 0))</code>.
+      <strong>Ctrl/⌘ + Enter</strong> runs JavaScript.
     </p>
+
+    <details class="cheatsheet hints">
+      <summary>Mineflayer command cheat sheet</summary>
+      <p>Run these JavaScript expressions in the console:</p>
+      <ul>
+        <li><code>bot.username</code> or <code>bot.entity?.position</code> · bot name or coordinates</li>
+        <li><code>bot.inventory.items().map(item =&gt; [item.name, item.count])</code> · inventory and quantities</li>
+        <li><code>framework.listServices()</code> or <code>services.tasks.list()</code> · available services or task queue</li>
+        <li><code>await bot.lookAt(bot.entity.position.offset(1, 0, 0))</code> · turn to face a point after spawning</li>
+        <li><code>bot.chat('Hello')</code> · send chat as the bot</li>
+      </ul>
+      <p>Framework commands are different. In Minecraft, whisper from an authorised player account:
+        <code>/msg BarebonesBot help</code>, <code>/msg BarebonesBot pos</code> or
+        <code>/msg BarebonesBot follow off</code>. Replace <code>BarebonesBot</code> with the bot name.
+        If your configuration requires a prefix, include it before the command.</p>
+    </details>
   </main>
 
   <script>
@@ -197,15 +216,20 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
     const code = document.querySelector('#code')
     const runButton = document.querySelector('#run')
     const clearButton = document.querySelector('#clear')
-    const history = []
+    const commandHistory = []
     let historyIndex = 0
 
-    const fragmentToken = decodeURIComponent(location.hash.slice(1))
-    if (fragmentToken) {
-      sessionStorage.setItem('mineflayer-console-token', fragmentToken)
-      history.replaceState(null, '', location.pathname)
+    let fragmentToken = ''
+    if (location.hash) {
+      const fragment = location.hash.slice(1)
+      window.history.replaceState(null, '', location.pathname + location.search)
+      try {
+        fragmentToken = decodeURIComponent(fragment)
+      } catch {
+        // A malformed link should not prevent manually entering a token.
+      }
     }
-    tokenInput.value = sessionStorage.getItem('mineflayer-console-token') || ''
+    tokenInput.value = fragmentToken || sessionStorage.getItem('mineflayer-console-token') || ''
 
     function currentToken () {
       return tokenInput.value.trim()
@@ -247,7 +271,9 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
     }
 
     async function connect () {
+      if (connectButton.disabled) return
       connectButton.disabled = true
+      tokenInput.disabled = true
       setStatus('Connecting…')
       try {
         const context = await api('/api/context')
@@ -260,6 +286,7 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
         appendEntry(error.message, 'error', '!')
       } finally {
         connectButton.disabled = false
+        tokenInput.disabled = false
       }
     }
 
@@ -267,8 +294,8 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
       const source = code.value.trim()
       if (!source || runButton.disabled) return
 
-      history.push(source)
-      historyIndex = history.length
+      commandHistory.push(source)
+      historyIndex = commandHistory.length
       appendEntry(source, 'command', '›')
       runButton.disabled = true
 
@@ -308,12 +335,12 @@ const WEB_CONSOLE_PAGE = `<!doctype html>
       } else if (event.key === 'ArrowUp' && !code.value.includes('\\n') && code.selectionStart === 0 && historyIndex > 0) {
         event.preventDefault()
         historyIndex -= 1
-        code.value = history[historyIndex]
+        code.value = commandHistory[historyIndex]
         code.setSelectionRange(code.value.length, code.value.length)
-      } else if (event.key === 'ArrowDown' && !code.value.includes('\\n') && historyIndex < history.length) {
+      } else if (event.key === 'ArrowDown' && !code.value.includes('\\n') && historyIndex < commandHistory.length) {
         event.preventDefault()
         historyIndex += 1
-        code.value = history[historyIndex] || ''
+        code.value = commandHistory[historyIndex] || ''
       }
     })
 

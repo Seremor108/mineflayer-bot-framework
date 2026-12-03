@@ -131,7 +131,7 @@ async function startWebConsole ({
   const actualPort = address && typeof address === 'object' ? address.port : settings.port
   const browserHost = isWildcardHost(settings.host) ? 'localhost' : formatUrlHost(settings.host)
   const url = `http://${browserHost}:${actualPort}/`
-  const launchUrl = `${url}#${token}`
+  const launchUrl = `${url}#${encodeURIComponent(token)}`
 
   logger.warn(`Full administrative JavaScript access is available at ${launchUrl}`)
   if (generatedToken) {
